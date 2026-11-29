@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cell Cycle & Mitosis Interactive Quiz</title>
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --primary-light: #3b82f6;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --correct: #16a34a;
+    --correct-bg: #dcfce7;
+    --wrong: #dc2626;
+    --wrong-bg: #fee2e2;
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    margin: 0;
+    padding: 0;
+  }
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: white;
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+  }
+  header h1 {
+    margin: 0 0 0.5rem 0;
+    font-size: 2rem;
+    letter-spacing: -0.02em;
+  }
+  header p {
+    margin: 0;
+    color: #cbd5e1;
+    font-size: 1.05rem;
+  }
+  .sticky-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .stats {
+    display: flex;
+    gap: 1.25rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .stat-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    background: #f1f5f9;
+  }
+  .stat-badge.score { background: #dbeafe; color: #1e40af; }
+  .controls {
+    display: flex;
+    gap: 0.5rem;
+  }
+  button.btn {
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border);
+    background: white;
+    color: var(--text);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-size: 0.9rem;
+  }
+  button.btn:hover { background: #f1f5f9; }
+  button.btn-primary {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+  }
+  button.btn-primary:hover { background: #1d4ed8; }
+  main {
+    max-width: 850px;
+    margin: 2rem auto;
+    padding: 0 1rem 4rem 1rem;
+  }
+  .filter-tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .tab {
+    padding: 0.45rem 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: white;
+    cursor: pointer;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .tab.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+  }
+  .question-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    transition: transform 0.15s ease;
+  }
+  .q-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+  }
+  .q-num {
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .q-tag {
+    font-size: 0.75rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .tag-core { background: #e0f2fe; color: #0369a1; }
+  .tag-advanced { background: #fef3c7; color: #b45309; }
+  .q-text {
+    font-size: 1.08rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: #0f172a;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border: 1.5px solid var(--border);
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    background: #ffffff;
+    text-align: left;
+    font-size: 0.98rem;
+    width: 100%;
+  }
+  .option:hover:not(:disabled) {
+    border-color: var(--primary-light);
+    background: #f8fafc;
+  }
+  .option:disabled {
+    cursor: default;
+  }
+  .opt-letter {
+    font-weight: 700;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: var(--text);
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+  .option.correct {
+    border-color: var(--correct);
+    background: var(--correct-bg);
+    color: #14532d;
+  }
+  .option.correct .opt-letter {
+    background: var(--correct);
+    color: white;
+  }
+  .option.wrong {
+    border-color: var(--wrong);
+    background: var(--wrong-bg);
+    color: #7f1d1d;
+  }
+  .option.wrong .opt-letter {
+    background: var(--wrong);
+    color: white;
+  }
+  .explanation {
+    margin-top: 1rem;
+    padding: 0.9rem 1rem;
+    border-radius: 0.5rem;
+    background: #f8fafc;
+    border-left: 4px solid var(--primary-light);
+    font-size: 0.93rem;
+    color: #334155;
+    display: none;
+  }
+  .explanation.show {
+    display: block;
+  }
+  .explanation strong {
+    color: #0f172a;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Cell Cycle &amp; Mitosis Mastery Quiz</h1>
+  <p>30 Multiple-Choice Questions &bull; Core Concepts + Advanced Regulation &amp; Quantitative Problems</p>
+</header>
+
+<div class="sticky-bar">
+  <div class="stats">
+    <span class="stat-badge" id="progress-stat">Answered: 0 / 30</span>
+    <span class="stat-badge score" id="score-stat">Score: 0 (0%)</span>
+  </div>
+  <div class="controls">
+    <button class="btn" onclick="resetQuiz()">Reset Quiz</button>
+    <button class="btn btn-primary" onclick="revealAll()">Reveal All Answers</button>
+  </div>
+</div>
+
+<main>
+  <div class="filter-tabs">
+    <button class="tab active" onclick="filterQuestions('all', this)">All Questions (30)</button>
+    <button class="tab" onclick="filterQuestions('core', this)">Core PDF Concepts (18)</button>
+    <button class="tab" onclick="filterQuestions('advanced', this)">Additional Challenge Questions (12)</button>
+  </div>
+  <div id="quiz-container"></div>
+</main>
+
+<script>
+const questions = [
+  // CORE QUESTIONS FROM PDF
+  {
+    category: "core",
+    q: "Eukaryotic chromosomes are composed of which of the following macromolecules?",
+    options: ["DNA and RNA", "DNA only", "DNA and proteins", "DNA and phospholipids"],
+    answer: 2,
+    explanation: "Eukaryotic chromatin consists of DNA tightly coiled around histone and non-histone proteins (roughly equal parts DNA and protein by mass)."
+  },
+  {
+    category: "core",
+    q: "Scientists isolate cells in various phases of the cell cycle and find a group of cells that have 1.5 times more DNA than G1 phase cells. From which part of the cell cycle were these cells most likely isolated?",
+    options: ["Between the G1 and S phases", "In the G2 phase of the cell cycle", "In the M phase of the cell cycle", "In the S phase of the cell cycle"],
+    answer: 3,
+    explanation: "G1 cells have 1x DNA, and G2 cells have 2x DNA. Any intermediate amount (such as 1.5x) indicates active DNA synthesis during the S phase."
+  },
+  {
+    category: "core",
+    q: "The mitotic spindle plays a critical role in which of the following processes?",
+    options: ["Splitting of the cell (cytokinesis) following mitosis", "Triggering the compaction and condensation of chromosomes", "Dissolving the nuclear membrane", "Separation of sister chromatids"],
+    answer: 3,
+    explanation: "Kinetochore microtubules attach to centromeres and pull sister chromatids toward opposite poles during anaphase."
+  },
+  {
+    category: "core",
+    q: "In what way do kinetochore microtubules facilitate the separation of sister chromatids?",
+    options: ["They use motor proteins to hydrolyze the centromere at specific arginine residues.", "They create tension by pulling toward opposite poles.", "They slide past each other like actin microfilaments.", "They phosphorylate the centromere, thereby changing its conformation."],
+    answer: 1,
+    explanation: "Opposing kinetochore microtubules attach to sister chromatids and generate poleward tension; once cohesin is cleaved, motor proteins and microtubule depolymerization reel them apart."
+  },
+  {
+    category: "core",
+    q: "How is plant cell cytokinesis different from animal cell cytokinesis?",
+    options: ["Plant cells form contractile filaments of carbohydrates; animal cells form a cleavage furrow of contractile proteins.", "Plant cells deposit Golgi-derived vesicles containing cell wall building blocks on the metaphase plate; animal cells form a cleavage furrow.", "Structural proteins separate plant cells; a cell membrane separates animal daughter cells.", "Plant cells divide before anaphase; animal cells divide after anaphase."],
+    answer: 1,
+    explanation: "Because plant cells have rigid cell walls, they cannot pinch inward; instead, Golgi vesicles fuse at the center to form a cell plate."
+  },
+  {
+    category: "core",
+    q: "At which phase of the cell cycle do centrosomes (and centrioles) begin to move apart in animal cells?",
+    options: ["Anaphase", "Telophase", "Metaphase", "Prophase"],
+    answer: 3,
+    explanation: "During prophase, the duplicated centrosomes migrate toward opposite poles as spindle microtubules elongate between them."
+  },
+  {
+    category: "core",
+    q: "If there are 40 centromeres in a cell at anaphase of mitosis, how many chromosomes will be found in each daughter cell following cytokinesis?",
+    options: ["10", "20", "40", "80"],
+    answer: 1,
+    explanation: "At anaphase, sister chromatids separate and each becomes an independent chromosome with its own centromere (40 total in the dividing cell), which then split equally into 20 chromosomes per daughter cell."
+  },
+  {
+    category: "core",
+    q: "If a cell at metaphase of mitosis contains 20 sister chromatids, how many chromosomes will be present in a G1 cell of the same organism?",
+    options: ["5", "10", "20", "40"],
+    answer: 1,
+    explanation: "20 sister chromatids at metaphase equal 10 duplicated chromosomes. After division, each G1 daughter cell receives 10 unduplicated chromosomes."
+  },
+  {
+    category: "core",
+    q: "In a diploid cell with 5 chromosome pairs (2n = 10), how many sister chromatids will be found in a nucleus at prophase of mitosis?",
+    options: ["5", "10", "20", "40"],
+    answer: 2,
+    explanation: "Each of the 10 chromosomes was replicated during S phase into 2 sister chromatids, yielding 10 × 2 = 20 sister chromatids."
+  },
+  {
+    category: "core",
+    q: "Measurements of the amount of DNA per nucleus in a growing fungus ranged from 3 to 6 picograms per nucleus. In which stage of the cell cycle did the nucleus contain 6 picograms of DNA?",
+    options: ["G1", "S", "G2", "G0"],
+    answer: 2,
+    explanation: "3 pg represents the unreplicated diploid state (G1/G0), while 6 pg represents the fully replicated state (G2 and early M phase)."
+  },
+  {
+    category: "core",
+    q: "Starting with a fertilized egg (zygote), a series of five mitotic cell divisions would produce an early embryo with how many cells?",
+    options: ["4", "8", "16", "32", "64"],
+    answer: 3,
+    explanation: "Each division doubles the cell count: 2^5 = 32 cells."
+  },
+  {
+    category: "core",
+    q: "What is the primary evolutionary advantage of eukaryote-like mitotic cell division over prokaryotic binary fission?",
+    options: ["Binary fission does not allow for the formation of new organisms.", "Mitosis allows for the orderly and efficient segregation of multiple linear chromosomes.", "Mitosis is significantly faster than binary fission.", "Mitosis has zero error rates during DNA replication."],
+    answer: 1,
+    explanation: "Eukaryotes possess multiple large, linear chromosomes; the mitotic spindle ensures every daughter cell receives an exact copy of each chromosome."
+  },
+  {
+    category: "core",
+    q: "If cells in the process of dividing are treated with colchicine, a drug that blocks microtubule assembly, at which stage will mitosis be arrested?",
+    options: ["Anaphase", "Prophase", "Telophase", "Metaphase", "Interphase"],
+    answer: 3,
+    explanation: "Without a functional spindle apparatus to attach kinetochores and align chromosomes, the M-phase spindle checkpoint arrests cells at metaphase."
+  },
+  {
+    category: "core",
+    q: "If a cell has 8 chromosomes at metaphase of mitosis, how many chromosomes will it have during anaphase (before cytokinesis)?",
+    options: ["2", "4", "8", "16"],
+    answer: 3,
+    explanation: "Once sister chromatids separate at the onset of anaphase, each chromatid is counted as an individual chromosome, temporarily doubling the count inside the single cell from 8 to 16."
+  },
+  {
+    category: "core",
+    q: "Cytokinesis usually, but not always, follows mitosis. If a cell completed mitosis but not cytokinesis, the result would be:",
+    options: ["A single large nucleus", "Two abnormally small nuclei", "A single cell with two nuclei", "Two nuclei, each with half the normal DNA"],
+    answer: 2,
+    explanation: "Mitosis divides the replicated genome into two nuclei; without cytokinesis to split the cytoplasm, a multinucleated (binucleate) cell forms."
+  },
+  {
+    category: "core",
+    q: "During which phase(s) of the cell cycle are chromosomes composed of two sister chromatids?",
+    options: ["From G1 of interphase through metaphase", "From G2 of interphase through metaphase", "From metaphase through telophase", "From anaphase through telophase"],
+    answer: 1,
+    explanation: "Sister chromatids are formed during S phase, remain joined throughout G2, prophase, prometaphase, and metaphase, and separate at anaphase."
+  },
+  {
+    category: "core",
+    q: "In order for anaphase to begin, which of the following molecular events must occur?",
+    options: ["Chromatids must lose their kinetochores.", "Cohesin proteins holding sister chromatids together must be cleaved enzymatically.", "Kinetochores must fuse with the nuclear envelope.", "Nonkinetochore microtubules must completely depolymerize."],
+    answer: 1,
+    explanation: "Activation of the enzyme separase cleaves the cohesin rings binding sister chromatids, allowing poleward movement to begin."
+  },
+  {
+    category: "core",
+    q: "Which of the following is a primary function of nonkinetochore (polar) spindle microtubules?",
+    options: ["Pulling sister chromatids directly to the poles", "Maintaining the region of overlap at the cell's center and elongating the cell", "Forming the contractile ring during cytokinesis", "Dissolving the nuclear lamina during prometaphase"],
+    answer: 1,
+    explanation: "Nonkinetochore microtubules from opposite poles overlap at the midzone and push against each other via kinesin motors, elongating the cell during anaphase."
+  },
+
+  // ADDITIONAL CHALLENGE QUESTIONS
+  {
+    category: "advanced",
+    q: "In classic cell-fusion experiments, researchers fused a cell in S phase with a cell in G1 phase. What happened to the nucleus of the G1 cell?",
+    options: ["It immediately entered mitosis (M phase) and condensed its unreplicated chromosomes.", "It immediately began DNA replication (entered S phase).", "It arrested permanently in G0.", "It caused the S-phase nucleus to stop replicating DNA."],
+    answer: 1,
+    explanation: "Cytoplasmic signaling molecules (such as S-Cdks) present in the S-phase cell diffused into the G1 nucleus and triggered immediate DNA synthesis."
+  },
+  {
+    category: "advanced",
+    q: "If a cell in M phase is fused with a cell in G1 phase, what happens to the G1 nucleus?",
+    options: ["It enters S phase normally before condensing.", "It undergoes premature chromosome condensation (forming single-chromatid condensed chromosomes).", "It degrades its nuclear envelope without condensing chromatin.", "It forces the M-phase nucleus back into interphase."],
+    answer: 1,
+    explanation: "Active MPF (Maturation-Promoting Factor) in the M-phase cytoplasm forces the G1 nucleus to condense its chromatin immediately, even though DNA replication has not occurred."
+  },
+  {
+    category: "advanced",
+    q: "How do cyclin-dependent kinases (Cdks) regulate progression through the cell cycle?",
+    options: ["Cdks are synthesized only during M phase and degraded in G1.", "Cdk concentrations remain relatively constant, while fluctuating cyclin levels activate them at specific stages.", "Cdks directly cleave cohesin at the metaphase-anaphase transition.", "Cdks transcribe cyclins during G0."],
+    answer: 1,
+    explanation: "Cdks are constitutively present in the cell in an inactive form and become active only when bound to their specific oscillating cyclin partners."
+  },
+  {
+    category: "advanced",
+    q: "What causes the abrupt drop in MPF (Maturation-Promoting Factor) activity at the end of mitosis?",
+    options: ["Degradation of the Cdk subunit by lysosomes", "Ubiquitin-mediated proteasomal degradation of mitotic cyclin", "Phosphorylation of DNA polymerase", "A sudden spike in extracellular growth factors"],
+    answer: 1,
+    explanation: "The Anaphase-Promoting Complex/Cyclosome (APC/C) tags mitotic cyclins with ubiquitin, targeting them for destruction by proteasomes while leaving Cdk intact."
+  },
+  {
+    category: "advanced",
+    q: "For most mammalian cells, which checkpoint is considered the 'restriction point'—meaning if a cell receives a go-ahead signal here, it will usually complete the rest of the cycle and divide?",
+    options: ["G1 checkpoint", "G2 checkpoint", "M (spindle) checkpoint", "Cytokinesis checkpoint"],
+    answer: 0,
+    explanation: "Passing the G1 restriction point commits the cell to DNA replication and division; without a go-ahead signal here, cells exit into the quiescent G0 state."
+  },
+  {
+    category: "advanced",
+    q: "What condition is specifically verified at the M (spindle) checkpoint before anaphase is allowed to proceed?",
+    options: ["That cell size and nutrient reserves are adequate", "That all DNA has been replicated without double-strand breaks", "That all chromosomes are properly attached to spindle microtubules at the metaphase plate", "That the cleavage furrow has begun to form"],
+    answer: 2,
+    explanation: "Unattached kinetochores emit a 'wait' signal that inhibits APC/C; once every kinetochore is attached and under tension, APC/C activates to trigger anaphase."
+  },
+  {
+    category: "advanced",
+    q: "Normal animal cells grown in culture stop dividing when they form a single confluent layer covering the dish surface. What is this phenomenon called?",
+    options: ["Anchorage dependence", "Metastasis", "Density-dependent inhibition", "Apoptosis"],
+    answer: 2,
+    explanation: "Density-dependent inhibition occurs when crowded cells deplete local growth factors and receive contact signals halting division; cancer cells typically lose this trait."
+  },
+  {
+    category: "advanced",
+    q: "Which statement accurately distinguishes proto-oncogenes from tumor-suppressor genes?",
+    options: ["Proto-oncogenes normally inhibit cell division; tumor-suppressor genes normally stimulate it.", "Gain-of-function mutations in proto-oncogenes and loss-of-function mutations in tumor-suppressor genes both promote cancer.", "Both gene types must be completely deleted for a tumor to form.", "Proto-oncogenes are only found in cancer cells, whereas tumor-suppressor genes are in normal cells."],
+    answer: 1,
+    explanation: "Proto-oncogenes act like a gas pedal (hyperactivation creates oncogenes), while tumor-suppressor genes act like brakes (inactivation removes growth restraint)."
+  },
+  {
+    category: "advanced",
+    q: "The p53 protein is often called the 'guardian of the genome.' How does p53 respond when a cell sustains severe DNA damage during G1?",
+    options: ["It activates cyclins to rush the cell through S phase before mutations spread.", "It stimulates transcription of Cdk inhibitors (like p21) to halt the cycle for repair, or triggers apoptosis if damage is irreparable.", "It directly repairs thymine dimers by photolyase activity.", "It promotes angiogenesis around the damaged tissue."],
+    answer: 1,
+    explanation: "p53 is a transcription factor that activates p21 (halting G1/S progression) and, if repair fails, activates pro-apoptotic genes to eliminate the compromised cell."
+  },
+  {
+    category: "advanced",
+    q: "Taxol is an anti-cancer drug extracted from Pacific yew bark that stabilizes microtubules and prevents their depolymerization. How does Taxol stop cancer cell proliferation?",
+    options: ["It prevents DNA polymerase from binding origins of replication in S phase.", "It freezes the mitotic spindle, preventing kinetochore microtubules from shortening during anaphase.", "It dissolves the plant cell plate.", "It degrades p53 protein."],
+    answer: 1,
+    explanation: "Anaphase A requires kinetochore microtubules to depolymerize at their kinetochore ends; Taxol locks microtubules in place, halting mitosis."
+  },
+  {
+    category: "advanced",
+    q: "A diploid organism has 2n = 14 chromosomes. How many DNA double helices (molecules) are present in a single somatic nucleus during G2 phase?",
+    options: ["7", "14", "28", "56"],
+    answer: 2,
+    explanation: "In G1, there are 14 chromosomes (14 DNA molecules). After S phase, each of the 14 chromosomes has two sister chromatids, each containing one DNA double helix = 28 DNA molecules."
+  },
+  {
+    category: "advanced",
+    q: "Why do bacteria divide via binary fission rather than mitosis?",
+    options: ["Bacteria lack histones and ribosomes.", "Bacteria typically have a single circular chromosome and lack a membrane-bound nucleus or mitotic spindle.", "Bacterial DNA does not replicate semi-conservatively.", "Bacteria divide only by meiosis."],
+    answer: 1,
+    explanation: "Binary fission replicates the single circular bacterial chromosome from one origin of replication and segregates the two copies as the cell elongates and pinches inward."
+  }
+];
+
+let userAnswers = new Array(questions.length).fill(null);
+let currentFilter = 'all';
+
+function renderQuiz() {
+  const container = document.getElementById('quiz-container');
+  container.innerHTML = '';
+
+  questions.forEach((item, idx) => {
+    if (currentFilter !== 'all' && item.category !== currentFilter) return;
+
+    const card = document.createElement('div');
+    card.className = 'question-card';
+
+    const tagClass = item.category === 'core' ? 'tag-core' : 'tag-advanced';
+    const tagLabel = item.category === 'core' ? 'Core Concept' : 'Additional Challenge';
+
+    let optionsHTML = '';
+    const letters = ['A', 'B', 'C', 'D', 'E'];
+
+    item.options.forEach((opt, optIdx) => {
+      let btnClass = 'option';
+      const answered = userAnswers[idx] !== null;
+      if (answered) {
+        if (optIdx === item.answer) {
+          btnClass += ' correct';
+        } else if (optIdx === userAnswers[idx]) {
+          btnClass += ' wrong';
+        }
+      }
+
+      optionsHTML += `
+        <button class="${btnClass}" ${answered ? 'disabled' : ''} onclick="selectOption(${idx}, ${optIdx})">
+          <span class="opt-letter">${letters[optIdx]}</span>
+          <span>${opt}</span>
+        </button>
+      `;
+    });
+
+    const showExp = userAnswers[idx] !== null ? 'show' : '';
+
+    card.innerHTML = `
+      <div class="q-header">
+        <span class="q-num">Question ${idx + 1}</span>
+        <span class="q-tag ${tagClass}">${tagLabel}</span>
+      </div>
+      <div class="q-text">${item.q}</div>
+      <div class="options">${optionsHTML}</div>
+      <div class="explanation ${showExp}">
+        <strong>Explanation:</strong> ${item.explanation}
+      </div>
+    `;
+
+    container.appendChild(card);
+  });
+
+  updateStats();
+}
+
+function selectOption(qIdx, optIdx) {
+  if (userAnswers[qIdx] !== null) return;
+  userAnswers[qIdx] = optIdx;
+  renderQuiz();
+}
+
+function updateStats() {
+  let answeredCount = 0;
+  let correctCount = 0;
+  userAnswers.forEach((ans, idx) => {
+    if (ans !== null) {
+      answeredCount++;
+      if (ans === questions[idx].answer) correctCount++;
+    }
+  });
+
+  const pct = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
+  document.getElementById('progress-stat').textContent = `Answered: ${answeredCount} / ${questions.length}`;
+  document.getElementById('score-stat').textContent = `Score: ${correctCount} (${pct}%)`;
+}
+
+function filterQuestions(category, tabEl) {
+  currentFilter = category;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  tabEl.classList.add('active');
+  renderQuiz();
+}
+
+function resetQuiz() {
+  userAnswers = new Array(questions.length).fill(null);
+  renderQuiz();
+}
+
+function revealAll() {
+  questions.forEach((q, idx) => {
+    if (userAnswers[idx] === null) {
+      userAnswers[idx] = q.answer;
+    }
+  });
+  renderQuiz();
+}
+
+renderQuiz();
+</script>
+
+</body>
+</html>
